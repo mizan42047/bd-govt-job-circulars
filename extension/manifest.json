@@ -1,0 +1,1 @@
+{"manifest_version":3,"name":"চলমান সরকারি চাকরি","version":"2.0","description":"যাচাই করা চলমান সরকারি চাকরির আবেদন এক ক্লিকে","action":{"default_popup":"popup.html","default_title":"চলমান সরকারি চাকরি"},"host_permissions":["https://raw.githubusercontent.com/*"]}
