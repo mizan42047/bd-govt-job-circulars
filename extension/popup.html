@@ -1,13 +1,28 @@
 <!doctype html><html lang="bn"><head><meta charset="utf-8"><style>
-body{font-family:system-ui,sans-serif;width:440px;margin:0;padding:12px;background:#f8fafc;color:#0f172a}
-h1{font-size:16px;margin:0 0 4px} input{width:100%;padding:8px;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;margin:8px 0 10px}
-.card{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:8px}
-.title{font-weight:700;font-size:14px}.meta{font-size:12px;color:#475569;margin-top:4px;white-space:pre-line}
-.warn{font-size:12px;color:#b45309;margin-top:4px}
-.btn{display:inline-block;margin:6px 6px 0 0;background:#1d4ed8;color:#fff;text-decoration:none;padding:5px 10px;border-radius:999px;font-size:12px}
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;width:520px;margin:0;padding:14px;background:#f1f5f9;color:#0f172a}
+h1{font-size:17px;margin:0} #status{font-size:12px;color:#64748b;margin:3px 0 10px}
+input,select{padding:8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font-size:13px}
+#q{width:100%;margin-bottom:8px}.filters{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px}
+label.check{display:flex;gap:6px;align-items:center;font-size:12px;margin-bottom:10px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:9px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.top{display:flex;justify-content:space-between;gap:8px}.title{font-weight:700;font-size:14px;line-height:1.35}
+.badge{flex:none;height:fit-content;background:#dbeafe;color:#1e40af;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:700}
+.badge.urgent{background:#fee2e2;color:#991b1b}
+.posts{font-size:13px;color:#334155;margin-top:4px;line-height:1.4}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px;font-size:12px}
+.cell{background:#f8fafc;border-radius:8px;padding:7px}.cell b{display:block;color:#64748b;font-size:11px;margin-bottom:2px}
+.warn{font-size:12px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:7px;margin-top:8px;line-height:1.45}
+details{margin-top:8px;font-size:12.5px;line-height:1.55}summary{cursor:pointer;font-weight:700;color:#1d4ed8}
+.req{white-space:pre-line;margin-top:6px;color:#334155}
+.btn{display:inline-block;margin:9px 6px 0 0;background:#1d4ed8;color:#fff;text-decoration:none;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600}
 .btn.alt{background:#e2e8f0;color:#0f172a}
-#status{font-size:12px;color:#64748b}
 </style></head><body>
 <h1>চলমান সরকারি চাকরির আবেদন</h1><div id="status">লোড হচ্ছে…</div>
-<input id="q" placeholder="খুঁজুন: প্রতিষ্ঠান, পদ বা যোগ্যতা">
+<input id="q" placeholder="খুঁজুন: প্রতিষ্ঠান, পদ, যোগ্যতা, জেলা…">
+<div class="filters">
+<select id="edu"><option value="">সব যোগ্যতা</option><option>এসএসসি</option><option>এইচএসসি</option><option>স্নাতক</option><option>স্নাতকোত্তর</option></select>
+<select id="when"><option value="">সব deadline</option><option value="1">আজ/কাল শেষ</option><option value="3">৩ দিনে শেষ</option><option value="7">৭ দিনে শেষ</option><option value="30">৩০ দিনে শেষ</option></select>
+<select id="sort"><option value="deadline">Deadline আগে</option><option value="vacancies">পদ বেশি আগে</option><option value="fee">ফি কম আগে</option></select>
+</div>
+<label class="check"><input type="checkbox" id="allDistrict"> শুধু সব জেলা থেকে আবেদন করা যায় এমনগুলো</label>
 <div id="list"></div><script src="popup.js"></script></body></html>
