@@ -1,0 +1,55 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>চলমান সরকারি চাকরির আবেদন</title><style>
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;margin:0;background:#f1f5f9;color:#0f172a}
+header{position:sticky;top:0;background:#fff;padding:14px;border-bottom:1px solid #e2e8f0;z-index:5}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px}h1{font-size:19px;margin:0}#status{font-size:12px;color:#64748b;margin:4px 0 10px}
+input,select{padding:10px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;font-size:14px;width:100%}
+.filters{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}@media(max-width:560px){.filters{grid-template-columns:1fr 1fr}}
+label.check{display:flex;gap:6px;align-items:center;font-size:13px;margin-top:9px}label.check input{width:auto}
+#list{padding:12px 0 30px}.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:13px;margin-bottom:10px}
+.top{display:flex;justify-content:space-between;gap:8px}.title{font-weight:700;line-height:1.4}
+.badge{flex:none;height:fit-content;background:#dbeafe;color:#1e40af;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700}
+.badge.urgent{background:#fee2e2;color:#991b1b}.posts{font-size:13px;color:#334155;margin-top:4px;line-height:1.45}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px;font-size:12.5px}
+.cell{background:#f8fafc;border-radius:8px;padding:7px}.cell b{display:block;color:#64748b;font-size:11px;margin-bottom:2px}
+.warn{font-size:12.5px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px;margin-top:8px;line-height:1.5}
+details{margin-top:9px;font-size:13px;line-height:1.6}summary{cursor:pointer;font-weight:700;color:#1d4ed8}.req{white-space:pre-line;margin-top:6px;color:#334155}
+.btn{display:inline-block;margin:10px 6px 0 0;background:#1d4ed8;color:#fff;text-decoration:none;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600}
+.btn.alt{background:#e2e8f0;color:#0f172a}
+</style></head><body>
+<header><div class="wrap"><h1>চলমান সরকারি চাকরির আবেদন</h1><div id="status">লোড হচ্ছে…</div>
+<input id="q" placeholder="খুঁজুন: post office, forest, army, ডাক, বন…">
+<div class="filters">
+<select id="edu"><option value="">সব যোগ্যতা</option><option>এসএসসি</option><option>এইচএসসি</option><option>স্নাতক</option><option>স্নাতকোত্তর</option></select>
+<select id="when"><option value="">সব deadline</option><option value="1">আজ/কাল শেষ</option><option value="3">৩ দিনে শেষ</option><option value="7">৭ দিনে শেষ</option><option value="30">৩০ দিনে শেষ</option></select>
+<select id="sort"><option value="deadline">Deadline আগে</option><option value="vacancies">পদ বেশি আগে</option><option value="fee">ফি কম আগে</option></select>
+</div>
+<label class="check"><input type="checkbox" id="allDistrict"> শুধু সব জেলা থেকে আবেদন করা যায় এমনগুলো</label>
+</div></header>
+<main class="wrap"><div id="list"></div></main>
+<script>
+const $=id=>document.getElementById(id);let items=[],updated='';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const daysLeft=i=>i.deadlineMs?Math.ceil((i.deadlineMs-Date.now())/864e5):null;
+function render(){
+ let term=$('q').value.trim().toLowerCase();const edu=$('edu').value,when=+$('when').value||0;
+ const alias={'post office':'ডাক','postal':'ডাক','forest':'বন','army':'সেনাবাহিনী','police':'পুলিশ','bank':'ব্যাংক','university':'বিশ্ববিদ্যালয়','hospital':'হাসপাতাল','customs':'কাস্টমস','tax':'কর','railway':'রেল','bpsc':'কর্ম কমিশন','bcs':'বিসিএস'};
+ for(const[en,bn]of Object.entries(alias))if(term.includes(en))term=term.replace(en,bn);
+ let shown=items.filter(i=>{const d=daysLeft(i);return(!term||JSON.stringify(i).toLowerCase().includes(term))&&(!edu||((i.educationShort||'')+' '+(i.eligibility||'')).includes(edu))&&(!when||(d!==null&&d<=when))&&(!$('allDistrict').checked||!i.districtNote)});
+ const sort=$('sort').value;shown.sort((a,b)=>sort==='vacancies'?(b.vacancies||0)-(a.vacancies||0):sort==='fee'?(a.feeHeadline||9999)-(b.feeHeadline||9999):(a.deadlineMs||9e15)-(b.deadlineMs||9e15));
+ $('list').innerHTML=shown.map(i=>{const d=daysLeft(i);return`<div class="card"><div class="top"><div class="title">${esc(i.institution)}</div>${d!==null?`<span class="badge ${d<=3?'urgent':''}">${d<=0?'আজই শেষ':'আর '+d+' দিন'}</span>`:''}</div>
+ <div class="posts">${esc(i.postsTitle)}</div><div class="grid">
+ <div class="cell"><b>মোট পদ</b>${i.vacancies??'—'} জন</div><div class="cell"><b>আবেদনের শেষ সময়</b>${esc(i.deadlineText)}</div>
+ <div class="cell"><b>যোগ্যতা</b>${esc(i.educationShort||'বিস্তারিত দেখুন')}</div><div class="cell"><b>বয়স</b>${esc(i.ageLimit||'—')}</div>
+ <div class="cell"><b>সরকারি ফি</b>${esc(i.feeText||'বিজ্ঞপ্তিতে দেখুন')}</div><div class="cell"><b>বেতন</b>${esc(i.salaryText||'—')}</div></div>
+ ${i.districtNote?`<div class="warn">⚠ জেলার শর্ত: ${esc(i.districtNote)}</div>`:''}
+ <details><summary>Requirement ও আবেদনের নিয়ম দেখুন</summary><div class="req"><b>যোগ্যতা বিস্তারিত:</b>\n${esc(i.eligibility)}\n\n<b>কী কী লাগবে / কীভাবে আবেদন:</b>\n${esc(i.howToApply)}\n\n<b>সারসংক্ষেপ:</b>\n${esc(i.summary)}${i.verifiedNote?'\n\n'+esc(i.verifiedNote):''}</div></details>
+ ${i.applyUrl?`<a class="btn" href="${esc(i.applyUrl)}" target="_blank">আবেদন করুন</a>`:''}
+ ${i.officialPdfUrl?`<a class="btn alt" href="${esc(i.officialPdfUrl)}" target="_blank">মূল বিজ্ঞপ্তি PDF</a>`:''}</div>`}).join('')||'<div class="card">এই শর্তে কোনো বিজ্ঞপ্তি নেই। Filter বদলে দেখুন।</div>';
+ $('status').textContent=`${shown.length}টি দেখাচ্ছে · মোট ${items.length}টি চলমান · data update: ${updated}`;
+}
+['q','edu','when','sort','allDistrict'].forEach(id=>$(id).addEventListener('input',render));
+fetch('data.json?t='+Date.now()).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
+.then(d=>{items=(d.circulars||[]).filter(i=>!i.deadlineMs||i.deadlineMs>Date.now());updated=d.updatedAt?new Date(d.updatedAt).toLocaleString('bn-BD'):'';render()})
+.catch(e=>{$('status').textContent='data লোড করা যায়নি: '+e.message});
+</script></body></html>
