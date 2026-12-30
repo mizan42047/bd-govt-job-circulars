@@ -4,7 +4,9 @@ let items=[],updated='';
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function daysLeft(i){return i.deadlineMs?Math.ceil((i.deadlineMs-Date.now())/864e5):null}
 function render(){
- const term=$('q').value.trim().toLowerCase(),edu=$('edu').value,when=+$('when').value||0;
+ let term=$('q').value.trim().toLowerCase();const edu=$('edu').value,when=+$('when').value||0;
+ const alias={'post office':'ডাক','postal':'ডাক','forest':'বন','army':'সেনাবাহিনী','police':'পুলিশ','bank':'ব্যাংক','university':'বিশ্ববিদ্যালয়','hospital':'হাসপাতাল','customs':'কাস্টমস','tax':'কর','railway':'রেল','bpsc':'কর্ম কমিশন','bcs':'বিসিএস'};
+ for(const [en,bn] of Object.entries(alias)) if(term.includes(en)) term=term.replace(en,bn);
  let shown=items.filter(i=>{
    const d=daysLeft(i);
    return (!term||JSON.stringify(i).toLowerCase().includes(term))
